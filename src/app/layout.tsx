@@ -34,8 +34,10 @@ export const metadata: Metadata = {
   keywords: [
     site.name,
     "portfolio",
-    "programmer",
     "software developer",
+    "QA tester",
+    "web developer",
+    "Android",
     "Next.js",
     "React",
     "TypeScript",

@@ -34,7 +34,6 @@ export function Hero() {
         <div><dt>Platforms (Web + Android)</dt><dd>2</dd></div>
         <div><dt>Test areas covered</dt><dd>11</dd></div>
       </dl>
-      <a href="#projects" className="hero-bottom eyebrow">Selected projects</a>
     </section>
   );
 }
