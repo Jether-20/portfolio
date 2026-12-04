@@ -12,6 +12,11 @@ import {
   validateContact,
   type ContactState,
 } from "@/lib/validation";
+import {
+  contactEmailHtml,
+  contactEmailSubject,
+  contactEmailText,
+} from "@/lib/email";
 
 export async function sendContactEmail(
   _prevState: ContactState,
@@ -45,14 +50,22 @@ export async function sendContactEmail(
     const to = process.env.CONTACT_TO_EMAIL ?? site.email;
     // Resend requires a verified domain for `from`. Until you verify one,
     // their shared sandbox sender works for testing.
-    const from = process.env.CONTACT_FROM_EMAIL ?? "Portfolio <onboarding@resend.dev>";
+    const from =
+      process.env.CONTACT_FROM_EMAIL ?? "Jether Bagor Portfolio <onboarding@resend.dev>";
+
+    const emailInput = {
+      ...data,
+      sentAt: new Date(),
+      siteHost: new URL(site.url).host,
+    };
 
     const { error } = await resend.emails.send({
       from,
       to,
       replyTo: data.email,
-      subject: `New portfolio message from ${data.name}`,
-      text: `Name: ${data.name}\nEmail: ${data.email}\n\n${data.message}`,
+      subject: contactEmailSubject(data.name),
+      html: contactEmailHtml(emailInput),
+      text: contactEmailText(emailInput),
     });
 
     if (error) {
