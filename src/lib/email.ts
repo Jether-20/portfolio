@@ -1,5 +1,6 @@
 /**
- * Contact-form notification email: HTML + plain-text versions.
+ * Contact-form notification email: HTML + plain-text versions, in a
+ * minimalist "letter" layout (no card, no field labels).
  *
  * Email clients (Gmail especially) strip <style> tags and ignore most modern
  * CSS, so the layout is table-based with inline styles only. Colors are the
@@ -13,21 +14,22 @@
 
 const colors = {
   bg: "#14161A", // --bg: page background
-  card: "#1B1E23", // --bg-elevated: card background
-  border: "#2A2D33", // --border
-  text: "#F4F5F7", // --text: primary text
-  muted: "#8B93A1", // --text-muted: labels, footer
-  accent: "#E5484D", // --accent: bars, button
-  accentText: "#FF6B6F", // --accent-hover: red text on dark (better contrast)
+  border: "#2A2D33", // --border: footer rule
+  text: "#F4F5F7", // --text: sender name
+  muted: "#8B93A1", // --text-muted: meta row, email, footer
+  body: "#C4C9D1", // light gray the site uses for experience bullets: message
+  accent: "#E5484D", // --accent: short accent line
+  accentText: "#FF6B6F", // --accent-hover: red text on dark (reply link)
 };
 
-const fontSans =
-  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const fontMono = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace";
+const fontSans = "Inter, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+const fontMono = "'JetBrains Mono', Consolas, Menlo, monospace";
 
 export type ContactEmailInput = {
   name: string;
   email: string;
+  /** Optional; the row is left out when empty. */
+  company?: string;
   message: string;
   /** When the message was received. */
   sentAt: Date;
@@ -49,55 +51,72 @@ function singleLine(value: string): string {
   return value.replace(/[\r\n]+/g, " ").trim();
 }
 
-function formatManilaTime(date: Date): string {
-  const formatted = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Manila",
-    dateStyle: "long",
-    timeStyle: "short",
-  }).format(date);
-  return `${formatted} (PHT)`;
+function firstName(name: string): string {
+  return singleLine(name).split(/\s+/)[0] || singleLine(name);
+}
+
+/** "DEC 5, 2026 · 1:32 AM" in Asia/Manila time. */
+function formatManilaStamp(date: Date): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Manila",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    })
+      .formatToParts(date)
+      .map((p) => [p.type, p.value]),
+  );
+  return `${parts.month} ${parts.day}, ${parts.year} · ${parts.hour}:${parts.minute} ${parts.dayPeriod}`.toUpperCase();
 }
 
 export function contactEmailSubject(name: string): string {
   return `New message from ${singleLine(name)} — Portfolio`;
 }
 
-export function contactEmailText({ name, email, message, sentAt, siteHost }: ContactEmailInput): string {
-  return [
-    "NEW MESSAGE",
-    `From ${singleLine(name)}`,
+export function contactEmailText({ name, email, company, message, sentAt, siteHost }: ContactEmailInput): string {
+  const lines = [
+    `JB / CONTACT · ${formatManilaStamp(sentAt)} (PHT)`,
     "",
-    `Name:  ${singleLine(name)}`,
-    `Email: ${email}`,
-    `Sent:  ${formatManilaTime(sentAt)}`,
+    "New message from",
+    singleLine(name),
+    email,
+  ];
+  if (company?.trim()) lines.push(singleLine(company));
+  lines.push(
     "",
-    "Message:",
     message,
     "",
-    `Reply directly to this email to answer ${singleLine(name)}.`,
+    `Reply to ${firstName(name)}: reply to this email or write to ${email}`,
     "",
     "—",
-    `Sent from ${siteHost}`,
-  ].join("\n");
+    `Sent via ${siteHost}`,
+  );
+  return lines.join("\n");
 }
 
-export function contactEmailHtml({ name, email, message, sentAt, siteHost }: ContactEmailInput): string {
+export function contactEmailHtml({ name, email, company, message, sentAt, siteHost }: ContactEmailInput): string {
   const safeName = escapeHtml(singleLine(name));
+  const safeFirst = escapeHtml(firstName(name));
   const safeEmail = escapeHtml(email);
+  const safeCompany = company?.trim() ? escapeHtml(singleLine(company)) : "";
   const safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br>");
-  const safeSent = escapeHtml(formatManilaTime(sentAt));
-  const safeHost = escapeHtml(siteHost);
+  const safeStamp = escapeHtml(formatManilaStamp(sentAt));
+  const safeHost = escapeHtml(siteHost.toUpperCase());
   const replyHref = escapeHtml(
-    `mailto:${email}?subject=${encodeURIComponent(`Re: your message on my portfolio`)}`,
+    `mailto:${email}?subject=${encodeURIComponent("Re: your message on my portfolio")}`,
   );
   // Short preview line shown next to the subject in most inboxes.
   const preview = escapeHtml(singleLine(message).slice(0, 120));
 
-  const row = (label: string, value: string) => `
-              <tr>
-                <td width="72" valign="top" style="padding:6px 0;font-family:${fontMono};font-size:12px;line-height:20px;letter-spacing:1px;text-transform:uppercase;color:${colors.muted};">${label}</td>
-                <td valign="top" style="padding:6px 0;font-family:${fontSans};font-size:15px;line-height:20px;color:${colors.text};">${value}</td>
-              </tr>`;
+  const spacer = (px: number) =>
+    `<tr><td height="${px}" style="height:${px}px;font-size:0;line-height:0;">&nbsp;</td></tr>`;
+
+  const companyRow = safeCompany
+    ? `<tr><td style="padding-top:2px;font-family:${fontSans};font-size:15px;line-height:22px;color:${colors.muted};">${safeCompany}</td></tr>`
+    : "";
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -110,53 +129,46 @@ export function contactEmailHtml({ name, email, message, sentAt, siteHost }: Con
 </head>
 <body style="margin:0;padding:0;background-color:${colors.bg};">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${colors.bg};">${preview}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${colors.bg};">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${colors.bg}" style="background-color:${colors.bg};">
     <tr>
-      <td align="center" style="padding:40px 16px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:${colors.card};border:1px solid ${colors.border};border-radius:8px;overflow:hidden;">
+      <td align="center" bgcolor="${colors.bg}" style="padding:56px 24px 40px;background-color:${colors.bg};">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
           <tr>
-            <td height="4" style="height:4px;line-height:4px;font-size:0;background-color:${colors.accent};">&nbsp;</td>
-          </tr>
-          <tr>
-            <td style="padding:32px 32px 8px;">
-              <p style="margin:0;font-family:${fontMono};font-size:12px;line-height:16px;letter-spacing:2px;text-transform:uppercase;color:${colors.accentText};">New message</p>
-              <h1 style="margin:12px 0 0;font-family:${fontSans};font-size:24px;line-height:32px;font-weight:700;color:${colors.text};">From ${safeName}</h1>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:16px 32px 0;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid ${colors.border};border-bottom:1px solid ${colors.border};">
-                <tr><td colspan="2" height="10" style="height:10px;font-size:0;line-height:0;">&nbsp;</td></tr>${row("Name", safeName)}${row(
-                  "Email",
-                  `<a href="mailto:${safeEmail}" style="color:${colors.text};text-decoration:underline;">${safeEmail}</a>`,
-                )}${row("Sent", safeSent)}
-                <tr><td colspan="2" height="10" style="height:10px;font-size:0;line-height:0;">&nbsp;</td></tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:24px 32px 0;">
-              <p style="margin:0 0 10px;font-family:${fontMono};font-size:12px;line-height:16px;letter-spacing:1px;text-transform:uppercase;color:${colors.muted};">Message</p>
+            <td>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td style="border-left:3px solid ${colors.accent};padding:4px 0 4px 16px;font-family:${fontSans};font-size:15px;line-height:24px;color:${colors.text};word-break:break-word;">${safeMessage}</td>
+                  <td align="left" style="font-family:${fontMono};font-size:12px;line-height:18px;letter-spacing:0.08em;color:${colors.muted};">JB / CONTACT</td>
+                  <td align="right" style="font-family:${fontMono};font-size:12px;line-height:18px;letter-spacing:0.08em;color:${colors.muted};white-space:nowrap;">${safeStamp}</td>
                 </tr>
               </table>
             </td>
           </tr>
+          ${spacer(48)}
           <tr>
-            <td style="padding:32px 32px 36px;">
+            <td>
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td style="background-color:${colors.accent};border-radius:2px;">
-                    <a href="${replyHref}" style="display:inline-block;padding:14px 28px;font-family:${fontSans};font-size:15px;line-height:20px;font-weight:700;color:${colors.bg};text-decoration:none;">Reply to ${safeName}</a>
-                  </td>
-                </tr>
+                <tr><td width="32" height="2" bgcolor="${colors.accent}" style="width:32px;height:2px;font-size:0;line-height:0;background-color:${colors.accent};">&nbsp;</td></tr>
               </table>
             </td>
+          </tr>
+          ${spacer(20)}
+          <tr><td style="font-family:${fontSans};font-size:14px;line-height:20px;color:${colors.muted};">New message from</td></tr>
+          <tr><td style="padding-top:6px;font-family:${fontSans};font-size:36px;line-height:42px;font-weight:600;letter-spacing:-0.02em;color:${colors.text};">${safeName}</td></tr>
+          <tr><td style="padding-top:6px;font-family:${fontSans};font-size:15px;line-height:22px;color:${colors.muted};"><a href="mailto:${safeEmail}" style="color:${colors.muted};text-decoration:none;">${safeEmail}</a></td></tr>
+          ${companyRow}
+          ${spacer(44)}
+          <tr><td style="font-family:${fontSans};font-size:18px;line-height:1.65;color:${colors.body};word-break:break-word;">${safeMessage}</td></tr>
+          ${spacer(40)}
+          <tr>
+            <td style="font-family:${fontSans};font-size:15px;line-height:22px;">
+              <a href="${replyHref}" style="display:inline-block;padding-bottom:2px;border-bottom:1px solid ${colors.accentText};color:${colors.accentText};font-weight:500;text-decoration:none;">Reply to ${safeFirst} &rarr;</a>
+            </td>
+          </tr>
+          ${spacer(56)}
+          <tr>
+            <td style="border-top:1px solid ${colors.border};padding-top:20px;font-family:${fontMono};font-size:11px;line-height:16px;letter-spacing:0.08em;text-transform:uppercase;color:${colors.muted};">Sent via ${safeHost}</td>
           </tr>
         </table>
-        <p style="margin:20px 0 0;font-family:${fontSans};font-size:12px;line-height:18px;color:${colors.muted};">Sent from ${safeHost}</p>
       </td>
     </tr>
   </table>
