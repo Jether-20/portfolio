@@ -30,7 +30,7 @@ export const site = {
   email: "jethercabilinbagor20@gmail.com",
 
   social: {
-    github: "https://github.com/Jether-20/sccemp",
+    github: "https://github.com/Jether-20",
     linkedin: "https://www.linkedin.com/in/jether-bagor-88707440b/",
     email: "jethercabilinbagor20@gmail.com",
   } satisfies Record<SocialPlatform, string>,
