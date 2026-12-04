@@ -22,7 +22,7 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="shell header-inner">
-        <a href="#top" className="brand" aria-label={site.name + ", home"}><span>Software Developer</span><span>Web &amp; Android</span></a>
+        <a href="#top" className="brand"><span>Software Developer</span><span>Web &amp; Android</span><span className="sr-only"> — {site.name}, back to top</span></a>
         <nav aria-label="Primary" className="desktop-nav">
           <ul>{items.map(item => <li key={item.href}><a href={item.href} aria-current={active === item.href ? "location" : undefined}>{item.label}</a></li>)}</ul>
         </nav>

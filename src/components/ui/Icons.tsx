@@ -103,6 +103,15 @@ export function ExternalLinkIcon(props: IconProps) {
   );
 }
 
+export function AwardIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="8" r="6" />
+      <path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11" />
+    </svg>
+  );
+}
+
 export function ArrowDownIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>

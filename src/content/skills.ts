@@ -11,10 +11,14 @@ export type SkillGroup = {
 export const skills: SkillGroup[] = [
   {
     category: "Frontend",
-    skills: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Shadcn/UI"],
+    skills: ["React", "Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui"],
   },
   {
     category: "Backend",
     skills: ["Node.js", "API Routes", "Prisma", "PostgreSQL"],
+  },
+  {
+    category: "Testing",
+    skills: ["Unit Testing", "Manual QA Testing", "Debugging", "Performance Optimization"],
   },
 ];

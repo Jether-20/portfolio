@@ -7,7 +7,7 @@ import { skills } from "@/content/skills";
 export function Skills() {
   return (
     <Section id="skills" eyebrow="Skills" title="Tools I work with">
-      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {skills.map((group) => (
           <div key={group.category}>
             <h3 className="mb-4 font-mono text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)]">

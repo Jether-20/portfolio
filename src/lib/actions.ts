@@ -18,7 +18,7 @@ export async function sendContactEmail(
   formData: FormData,
 ): Promise<ContactState> {
   // Honeypot: real users never fill this hidden field. Silently accept bots.
-  if (String(formData.get("company") ?? "").trim() !== "") {
+  if (String(formData.get("website") ?? "").trim() !== "") {
     return { status: "success", message: "Thanks! Your message has been sent." };
   }
 

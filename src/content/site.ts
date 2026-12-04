@@ -12,8 +12,8 @@ export type NavItem = {
 export type SocialPlatform = "github" | "linkedin" | "email";
 
 export const site = {
-  name: "Jether C. Bagor",
-  role: "Programmer",
+  name: "Jether Bagor",
+  role: "Software Developer",
 
   // One-line value statement. [TAGLINE] — edit to taste.
   tagline:
@@ -21,11 +21,11 @@ export const site = {
 
   // Used for <meta name="description"> and Open Graph.
   description:
-    "Jether C. Bagor — Computer Science graduate and programmer building practical, reliable software that solves real-world problems.",
+    "Jether Bagor is a software developer who builds web and Android apps with a QA eye for quality. Explore projects, experience, and skills, or get in touch.",
 
-  // Deployment URL — used as metadataBase for absolute OG/canonical URLs.
-  // Update to your real domain after deploying to Vercel.
-  url: "https://jether-bagor.vercel.app",
+  // Production URL (no trailing slash): metadataBase for absolute OG and
+  // canonical URLs, plus the sitemap and robots.txt.
+  url: "https://jetherbagor-portfolio.vercel.app",
 
   email: "jethercabilinbagor20@gmail.com",
 
@@ -38,6 +38,7 @@ export const site = {
   // In-page anchor navigation (single-page portfolio).
   nav: [
     { label: "About", href: "#about" },
+    { label: "Experience", href: "#experience" },
     { label: "Projects", href: "#projects" },
     { label: "Skills", href: "#skills" },
     { label: "Contact", href: "#contact" },

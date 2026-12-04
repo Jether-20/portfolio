@@ -29,12 +29,13 @@ export function ContactForm() {
 
   return (
     <form ref={formRef} action={formAction} className="space-y-5" noValidate>
-      {/* Honeypot — hidden from users, catches naive bots. */}
-      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor={`${uid}-company`}>Company</label>
+      {/* Honeypot — invisible to people (sighted and screen reader), catches
+          naive bots. Labelled so that anyone who does see it leaves it empty. */}
+      <div aria-hidden="true" hidden>
+        <label htmlFor={`${uid}-website`}>Leave this field empty</label>
         <input
-          id={`${uid}-company`}
-          name="company"
+          id={`${uid}-website`}
+          name="website"
           type="text"
           tabIndex={-1}
           autoComplete="off"

@@ -1,11 +1,10 @@
 /**
  * Contact section (Server Component). Pairs a direct-contact column with the
  * client ContactForm leaf. The mailto link always works as a fallback even if
- * the Resend form isn't configured.
+ * the Resend form isn't configured. Social icons live in the footer only.
  */
 import { Section } from "@/components/ui/Section";
 import { ContactForm } from "@/components/sections/ContactForm";
-import { SocialLinks } from "@/components/ui/SocialLinks";
 import { site } from "@/content/site";
 import { MailIcon } from "@/components/ui/Icons";
 
@@ -26,13 +25,6 @@ export function Contact() {
             <MailIcon className="h-5 w-5" />
             {site.email}
           </a>
-
-          <div className="mt-8">
-            <p className="mb-2 text-sm font-medium text-[var(--text-muted)]">
-              Find me online
-            </p>
-            <SocialLinks />
-          </div>
         </div>
 
         <ContactForm />
